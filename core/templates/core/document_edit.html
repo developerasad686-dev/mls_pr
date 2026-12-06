@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block title %}Qo‘shimcha yozish{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-h"><h2>Qo‘shimcha yozish · {{ doc.title }}</h2><a class="btn" href="{% url 'document_list' %}">← Ro‘yxatga</a></div>
+  <div class="card-b">
+    <p><span class="badge lv{{ doc.level }}">{{ doc.get_level_display }}</span>
+      {% for c in doc.compartments.all %}<span class="tag">{{ c.name }}</span>{% endfor %}</p>
+    {% if can_read %}<pre class="doc">{{ doc.content }}</pre>
+    {% else %}<div class="alert warning">Hujjat mazmuni sizga ko‘rinmaydi (yuqoriga o‘qish taqiqlangan). Siz faqat yozuv qo‘sha olasiz (blind append).</div>{% endif %}
+    <form method="post">{% csrf_token %}
+      <label class="f">Qo‘shiladigan yozuv</label><textarea name="text" required></textarea>
+      <p><button class="btn pri" type="submit">Hujjatga qo‘shish</button></p>
+    </form>
+  </div>
+</div>
+<div class="card"><div class="card-h"><h2>BLP tekshiruvi · {{ decision.rule }}</h2></div>
+  <div class="card-b">{% include "core/_steps.html" %}</div></div>
+{% endblock %}

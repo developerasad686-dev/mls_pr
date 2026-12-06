@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}Tasdiqlash{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:40px auto">
+  <div class="card-h"><h2>Hisob holati</h2>
+    {% if sub.status == "REJECTED" %}<span class="badge no">Rad etilgan</span>{% else %}<span class="badge lv2">Kutilmoqda</span>{% endif %}</div>
+  <div class="card-b">
+    {% if sub.status == "REJECTED" %}
+      <div class="alert error">Arizangiz rad etildi yoki hisobingiz bloklandi. Administrator bilan bog‘laning.</div>
+    {% else %}
+      <div class="alert warning">Arizangiz administrator tomonidan ko‘rib chiqilmoqda. Tasdiqlangach daraja va bo‘limlar belgilanadi.</div>
+    {% endif %}
+    <p>{{ sub.name }} · {{ sub.rank }}</p>
+    <p><a class="btn" href="{% url 'pending' %}">Holatni yangilash</a></p>
+  </div>
+</div>
+{% endblock %}

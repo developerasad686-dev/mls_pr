@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+{% block title %}Xavfsizlik auditi{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><span class="muted">ALLOWED</span><b style="color:var(--ok)">{{ n_ok }}</b></div>
+  <div class="stat"><span class="muted">DENIED</span><b style="color:var(--no)">{{ n_no }}</b></div>
+  <label class="stat" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+    <input type="checkbox" {% if live %}checked{% endif %} onchange="location.href=this.checked?'?live=1':'?'"> Avto-yangilash (5 s)
+  </label>
+</div>
+<div class="card">
+  <div class="card-h"><h2>Xavfsizlik auditi · so‘nggi 200 amal</h2></div>
+  <table class="t">
+    <thead><tr><th>Vaqt</th><th>Sub'ekt</th><th>Amal</th><th>Ob'ekt</th><th>Natija</th><th>BLP qoidasi</th><th>Izoh</th></tr></thead>
+    <tbody>
+    {% for l in logs %}
+      <tr>
+        <td>{{ l.timestamp|date:"d.m.Y H:i:s" }}</td>
+        <td>{{ l.subject_name }}</td>
+        <td><span class="tag">{{ l.action }}</span></td>
+        <td>{{ l.target }}</td>
+        <td><span class="badge {{ l.allowed|yesno:'ok,no' }}">{{ l.allowed|yesno:"ALLOWED,DENIED" }}</span></td>
+        <td>{{ l.rule }}<br><small class="muted">{{ l.allowed|yesno:"qoida bajarildi,qoida buzildi" }}</small></td>
+        <td>{{ l.explanation }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="muted">Hozircha yozuvlar yo‘q. Hujjatlarni o‘qib ko‘ring.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}{% if live %}<script>setTimeout(function(){location.reload();},5000);</script>{% endif %}{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block title %}Yangi foydalanuvchi{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:20px auto">
+  <div class="card-h"><h2>Yangi foydalanuvchi yaratish</h2></div>
+  <div class="card-b">
+    <form method="post">{% csrf_token %}
+      {% for f in form %}
+        <label class="f">{{ f.label }}</label>
+        {% if f.name == "compartments" %}<div class="checks">{% for c in f %}<label>{{ c.tag }} {{ c.choice_label }}</label>{% endfor %}</div>{% else %}{{ f }}{% endif %}
+        {% for e in f.errors %}<div class="note" style="color:var(--no)">{{ e }}</div>{% endfor %}
+      {% endfor %}
+      <p class="note">Foydalanuvchi darhol tasdiqlangan holda yaratiladi.</p>
+      <p><button class="btn pri" type="submit">Yaratish</button>
+         <a class="btn" href="{% url 'manage_users' %}">Bekor qilish</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+<table class="t">
+  <thead><tr><th>Vaqt</th><th>Yuboruvchi</th><th>Turi</th><th>Mavzu</th><th>Nishon toifasi</th><th>Mazmun</th></tr></thead>
+  <tbody>
+  {% for r in items %}
+    <tr>
+      <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
+      <td>{{ r.author.name }}</td>
+      <td>{{ r.get_kind_display }}</td>
+      <td><b>{{ r.title }}</b></td>
+      <td><span class="badge lv{{ r.level }}">{{ r.get_level_display }}</span><br>
+        {% for c in r.compartments.all %}<span class="tag">{{ c.name }}</span>{% endfor %}</td>
+      <td>{% if r.can_read %}{{ r.body|linebreaksbr }}{% else %}<span class="muted">[YASHIRIN] Yuqoriga o‘qish taqiqlangan (No Read Up)</span>{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="muted">Xabarlar yo‘q.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}Kirish{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:40px auto">
+  <div class="card-h"><h2>Tizimga kirish</h2></div>
+  <div class="card-b">
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.errors %}<div class="alert error">Login yoki parol noto‘g‘ri.</div>{% endif %}
+      <label class="f">Login</label>{{ form.username }}
+      <label class="f">Parol</label>{{ form.password }}
+      <p><button class="btn pri" type="submit">Kirish</button>
+         <a class="btn" href="{% url 'register' %}">Ro‘yxatdan o‘tish</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

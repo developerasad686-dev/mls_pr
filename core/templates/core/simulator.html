@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% block title %}BLP simulyator{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card">
+    <div class="card-h"><h2>BLP simulyator</h2></div>
+    <div class="card-b">
+      <form method="post">{% csrf_token %}
+        <label class="f">Sub'ekt</label>
+        <select name="subject" id="sim-sub">
+          {% for s in subjects %}<option value="{{ s.pk }}" data-n="{{ s.name }}" data-l="{{ s.get_level_display }}" data-c="{% for c in s.compartments.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"
+            {% if form.subject == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+        <label class="f">Amal</label>
+        <select name="action" id="sim-act">{% for a in actions %}<option value="{{ a }}" {% if form.action == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select>
+        <label class="f">Ob'ekt</label>
+        <select name="object" id="sim-obj">
+          {% for d in docs %}<option value="{{ d.pk }}" data-l="{{ d.get_level_display }}" data-c="{% for c in d.compartments.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"
+            {% if form.object == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.title }} — {{ d.get_level_display }}</option>{% endfor %}
+          <option value="custom" {% if form.object == "custom" %}selected{% endif %}>— Maxsus ob'ekt (qo‘lda) —</option>
+        </select>
+        <div id="custom-box" hidden>
+          <label class="f">Maxsus daraja</label>
+          <select name="c_level" id="c-level">{% for k, n in levels %}<option value="{{ k }}" {% if form.c_level == k|stringformat:"s" %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+          <label class="f">Maxsus bo‘limlar</label>
+          <div class="checks">{% for c in all_compartments %}<label><input type="checkbox" name="c_comps" value="{{ c.name }}" {% if c.name in form.c_comps %}checked{% endif %}> {{ c.name }}</label>{% endfor %}</div>
+        </div>
+        <div class="pv" id="pv"></div>
+        <p><button class="btn pri" type="submit">Hisoblash</button></p>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Natija</h2>
+      {% if result %}<span class="badge {{ result.allowed|yesno:'ok,no' }}">{{ result.allowed|yesno:"ALLOWED,DENIED" }}</span>{% endif %}</div>
+    <div class="card-b">
+      {% if result %}
+        <p><b>{{ subj.name }}</b> ({{ subj_txt }}) &nbsp;—<span class="tag">{{ action }}</span>→&nbsp; <b>{{ obj_name }}</b> ({{ obj_txt }})</p>
+        <p class="note" style="margin-top:0">Qo‘llangan qoida: {{ result.rule }}</p>
+        {% include "core/_steps.html" with decision=result %}
+        <div class="alert {{ result.allowed|yesno:'success,error' }}" style="margin:12px 0 0">{{ result.explanation }}</div>
+      {% else %}
+        <p class="muted">Sub'ekt, amal va ob'ektni tanlab «Hisoblash» tugmasini bosing. Natija <code>blp_engine/policy.py</code> modulidan olinadi.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function pv(){
+    var s=$('sim-sub').selectedOptions[0], o=$('sim-obj'), custom=(o.value==='custom');
+    $('custom-box').hidden=!custom;
+    var ot;
+    if(custom){
+      var cs=[].slice.call($('custom-box').querySelectorAll('input:checked')).map(function(i){return i.value;});
+      ot='Maxsus: '+$('c-level').selectedOptions[0].text+' ['+cs.join(', ')+']';
+    } else { var oo=o.selectedOptions[0]; ot=oo.dataset.l+' ['+oo.dataset.c+']'; }
+    $('pv').textContent=s.dataset.n+': '+s.dataset.l+' ['+s.dataset.c+']  —'+$('sim-act').value+'→  '+ot;
+  }
+  document.querySelectorAll('#sim-sub,#sim-act,#sim-obj,#c-level,#custom-box input').forEach(function(e){e.addEventListener('change',pv);});
+  pv();
+})();
+</script>
+{% endblock %}

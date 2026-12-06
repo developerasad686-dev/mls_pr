@@ -1,0 +1,45 @@
+{% extends "core/base.html" %}
+{% block title %}Hujjatlar bazasi{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-h"><h2>Hujjatlar bazasi</h2>
+    <button class="btn pri" data-open="dlg-new" type="button">+ Yangi hujjat yaratish</button></div>
+  <table class="t">
+    <thead><tr><th>№</th><th>Sarlavha</th><th>Maxfiylik darajasi</th><th>Bo‘limlar</th><th>Muallif</th><th>Yangilangan</th><th>Amallar</th></tr></thead>
+    <tbody>
+    {% for d in docs %}
+      <tr>
+        <td>{{ d.pk }}</td>
+        <td><b>{{ d.title }}</b></td>
+        <td><span class="badge lv{{ d.level }}">{{ d.get_level_display }}</span></td>
+        <td>{% for c in d.compartments.all %}<span class="tag">{{ c.name }}</span>{% empty %}<span class="muted">—</span>{% endfor %}</td>
+        <td>{{ d.author.name|default:"—" }}</td>
+        <td>{{ d.updated_at|date:"d.m.Y H:i" }}</td>
+        <td class="act">
+          <a class="btn" href="{% url 'document_read' d.pk %}">O‘qish</a>
+          <a class="btn" href="{% url 'document_edit' d.pk %}">Qo‘shimcha yozish / Tahrirlash</a>
+          {% if me.is_trusted_officer and d.level > 0 %}<a class="btn dng" href="{% url 'document_declassify' d.pk %}">Deklassifikatsiya</a>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="note">Qoidalar: <b>Simple Security</b> — yuqoriga o‘qish yo‘q; <b>★-xususiyat</b> — pastga yozish yo‘q; <b>Tranquility</b> — darajani faqat ishonchli ofitser pasaytiradi.</p>
+
+<dialog id="dlg-new">
+  <form method="post" action="{% url 'document_create' %}">{% csrf_token %}
+    <div class="card-h"><h2>Yangi hujjat yaratish</h2><button type="button" class="btn" data-close>Yopish</button></div>
+    <div class="card-b">
+      <label class="f">Sarlavha</label><input type="text" name="title" required>
+      <label class="f">Mazmun</label><textarea name="content" required></textarea>
+      <label class="f">Maxfiylik darajasi</label>
+      <select name="level">{% for k, n in levels %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>
+      <label class="f">Bo‘limlar</label>
+      <div class="checks">{% for c in all_compartments %}<label><input type="checkbox" name="compartments" value="{{ c.name }}"> {{ c.name }}</label>{% endfor %}</div>
+      <p class="note">★-xususiyat: hujjat darajasi va bo‘limlari sizniki bilan teng yoki yuqori bo‘lishi shart.</p>
+      <p><button class="btn pri" type="submit">Yaratish</button></p>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

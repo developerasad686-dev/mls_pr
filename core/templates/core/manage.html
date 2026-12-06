@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block title %}Foydalanuvchilar{% endblock %}
+{% block content %}
+<p><a class="btn pri" href="{% url 'manage_create' %}">+ Yangi foydalanuvchi</a>
+   <a class="btn" href="/admin/">Django admin</a></p>
+{% for title, rows in groups %}
+<div class="card">
+  <div class="card-h"><h2>{{ title }} ({{ rows|length }})</h2></div>
+  <table class="t">
+    <thead><tr><th>F.I.Sh. / unvon</th><th>Login</th><th>Daraja, bo‘limlar va qaror</th><th>Amallar</th></tr></thead>
+    <tbody>
+    {% for s in rows %}
+      <tr>
+        <td><b>{{ s.name }}</b><br><span class="muted">{{ s.rank }}</span></td>
+        <td>{{ s.user.username }}</td>
+        <td>
+          <form method="post" action="{% url 'manage_decide' s.pk %}">{% csrf_token %}
+            <select name="level" style="width:auto">{% for k, n in levels %}<option value="{{ k }}" {% if k == s.level %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+            <label style="margin-left:10px"><input type="checkbox" name="trusted" {% if s.is_trusted_officer %}checked{% endif %}> Ishonchli ofitser</label>
+            <div class="checks">{% for c in all_compartments %}<label><input type="checkbox" name="compartments" value="{{ c.name }}" {% if c.name in s.comp_names %}checked{% endif %}> {{ c.name }}</label>{% endfor %}</div>
+            <button class="btn pri" name="decision" value="approve" type="submit">{% if s.status == "APPROVED" %}Saqlash{% else %}Tasdiqlash{% endif %}</button>
+            {% if s.status != "REJECTED" %}<button class="btn dng" name="decision" value="reject" type="submit">{% if s.status == "APPROVED" %}Bloklash{% else %}Rad etish{% endif %}</button>{% endif %}
+          </form>
+        </td>
+        <td>
+          <a class="btn" href="{% url 'manage_password' s.pk %}">Parol</a>
+          {% if s.user_id != user.pk and not s.user.is_superuser %}
+          <form method="post" action="{% url 'manage_delete' s.pk %}" style="display:inline" onsubmit="return confirm('{{ s.name|escapejs }} o‘chirilsinmi? Uning raportlari ham o‘chadi.')">{% csrf_token %}
+            <button class="btn dng" type="submit">O‘chirish</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="muted">Yo‘q.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+{% endblock %}

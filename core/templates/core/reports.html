@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% block title %}Raport va buyruqlar{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card">
+    <div class="card-h"><h2>Yangi xabar</h2></div>
+    <div class="card-b">
+      <form method="post">{% csrf_token %}
+        <label class="f">Turi</label>
+        <select name="kind"><option value="RAPORT">Raport</option><option value="BUYRUQ">Buyruq</option></select>
+        <label class="f">Mavzu</label><input type="text" name="title" required>
+        <label class="f">Nishon maxfiylik darajasi</label>
+        <select name="level">{% for k, n in levels %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>
+        <label class="f">Nishon bo‘limlari</label>
+        <div class="checks">{% for c in all_compartments %}<label><input type="checkbox" name="compartments" value="{{ c.name }}"> {{ c.name }}</label>{% endfor %}</div>
+        <label class="f">Matn</label><textarea name="body" required></textarea>
+        <p><button class="btn pri" type="submit">Yuborish</button></p>
+        <p class="note">Yuqoriga yuborish (Write Up) mumkin; pastga yuborish (No Write Down) taqiqlanadi.</p>
+      </form>
+    </div>
+  </div>
+  <div class="card" data-tabs>
+    <div class="tabs">
+      <button class="tab-btn on" data-tab="tab-in" type="button">Kiruvchi ({{ inbox|length }})</button>
+      <button class="tab-btn" data-tab="tab-out" type="button">Yuborilgan ({{ sent|length }})</button>
+    </div>
+    <div class="tab-pane" id="tab-in">{% include "core/_reports.html" with items=inbox %}</div>
+    <div class="tab-pane" id="tab-out" hidden>{% include "core/_reports.html" with items=sent %}</div>
+  </div>
+</div>
+{% endblock %}

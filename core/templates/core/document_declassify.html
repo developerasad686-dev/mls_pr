@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block title %}Deklassifikatsiya{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-h"><h2>Deklassifikatsiya · {{ doc.title }}</h2><a class="btn" href="{% url 'document_list' %}">← Ro‘yxatga</a></div>
+  <div class="card-b">
+    <p>Joriy daraja: <span class="badge lv{{ doc.level }}">{{ doc.get_level_display }}</span></p>
+    <form method="post">{% csrf_token %}
+      <label class="f">Yangi (past) daraja</label>
+      <select name="level">{% for k, n in lower %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>
+      <label class="f">Tahrirlanadigan (yashiriladigan) qatorlar</label>
+      <table class="t"><tbody>
+        {% for i, line in lines %}
+        <tr><td style="width:40px"><input type="checkbox" name="redact" value="{{ i }}"></td><td>{{ line }}</td></tr>
+        {% endfor %}
+      </tbody></table>
+      <p><button class="btn dng" type="submit">Deklassifikatsiya qilish</button></p>
+    </form>
+  </div>
+</div>
+<div class="card"><div class="card-h"><h2>BLP tekshiruvi · {{ decision.rule }}</h2></div>
+  <div class="card-b">{% include "core/_steps.html" %}</div></div>
+{% endblock %}

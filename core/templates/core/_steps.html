@@ -1,0 +1,5 @@
+<ul class="steps">
+{% for s in decision.steps %}
+  <li class="{{ s.ok|yesno:'ok,no' }}"><b>{{ s.ok|yesno:"✔,✘" }} {{ s.title }}</b><span>{{ s.detail }}</span></li>
+{% endfor %}
+</ul>

@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}{{ doc.title }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-h"><h2>{{ doc.title }}</h2><a class="btn" href="{% url 'document_list' %}">← Ro‘yxatga</a></div>
+  <div class="card-b">
+    <p><span class="badge lv{{ doc.level }}">{{ doc.get_level_display }}</span>
+      {% for c in doc.compartments.all %}<span class="tag">{{ c.name }}</span>{% endfor %}</p>
+    <pre class="doc">{{ doc.content }}</pre>
+  </div>
+</div>
+<div class="card"><div class="card-h"><h2>BLP tekshiruvi · {{ decision.rule }}</h2><span class="badge ok">Ruxsat</span></div>
+  <div class="card-b">{% include "core/_steps.html" %}<p class="note">{{ decision.explanation }}</p></div></div>
+{% endblock %}
