@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
+from django.utils.crypto import get_random_string
 
 from blp_engine.policy import COMPARTMENTS
 from core.models import AuditLog, Compartment, Document, Report, Subject
@@ -8,16 +9,35 @@ from core.models import AuditLog, Compartment, Document, Report, Subject
 class Command(BaseCommand):
     help = "Seed demo compartments, 4 military profiles, documents and reports."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--if-empty",
+            action="store_true",
+            help="Skip seeding if the database already contains project data.",
+        )
+
     def handle(self, *args, **options):
+        User = get_user_model()
+        models = (User, AuditLog, Report, Document, Subject, Compartment)
+        if options["if_empty"] and any(model.objects.exists() for model in models):
+            self.stdout.write(
+                self.style.WARNING("Seed skipped: the database already contains data.")
+            )
+            return
+
         for m in (AuditLog, Report, Document, Subject, Compartment):
             m.objects.all().delete()
-        User = get_user_model()
         User.objects.all().delete()
-        User.objects.create_superuser("admin", password="admin12345")
+        admin_password = get_random_string(32)
+        User.objects.create_superuser("admin", password=admin_password)
         C = {n: Compartment.objects.create(name=n) for n in COMPARTMENTS}
+        demo_passwords = {}
 
         def subj(name, rank, level, comps, trusted=False):
-            user = User.objects.create_user(name.split()[-1].lower(), password="demo12345")
+            username = name.split()[-1].lower()
+            password = get_random_string(32)
+            user = User.objects.create_user(username, password=password)
+            demo_passwords[username] = password
             s = Subject.objects.create(name=name, rank=rank, level=level, is_trusted_officer=trusted,
                                        user=user, status="APPROVED")
             s.compartments.set([C[c] for c in comps])
@@ -75,5 +95,7 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             "Seed yakunlandi: 4 profil, 9 hujjat, 3 xabar.\n"
-            "Admin: admin / admin12345\n"
-            "Demo: valiyev, karimov, sobirov, alimov / demo12345"))
+            f"Admin: admin / {admin_password}\n"
+            "Demo: " + ", ".join(
+                f"{username} / {password}" for username, password in demo_passwords.items()
+            )))
