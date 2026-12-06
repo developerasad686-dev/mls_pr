@@ -11,7 +11,6 @@ body{margin:0;font:14px/1.5 "Segoe UI",Roboto,Arial,sans-serif;background:var(--
 header{background:var(--navy);color:#fff}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;flex-wrap:wrap}
 .brand{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px}
-.brand small{display:block;font-weight:400;letter-spacing:.03em;color:#9fb0cc;text-transform:none}
 .switch{display:flex;align-items:center;gap:8px;font-size:12px;color:#9fb0cc}
 .switch select{padding:6px 8px;border:1px solid #3b4f77;background:#0f1a31;color:#fff;border-radius:3px;font-size:13px}
 nav{display:flex;gap:2px;padding:0 24px;background:var(--navy2);flex-wrap:wrap}
@@ -74,7 +73,7 @@ dialog::backdrop{background:rgba(15,26,49,.55)}
 <body>
 <header>
   <div class="top">
-    <div class="brand">Harbiy axborot tizimi<small>Ko‘p darajali xavfsizlik (MLS) · Bell-LaPadula modeli</small></div>
+    <div class="brand">Harbiy axborot tizimi</div>
     {% if user.is_authenticated %}
     <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
       {% if user.is_staff and me %}
