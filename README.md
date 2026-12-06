@@ -8,8 +8,7 @@
     python manage.py seed_data
     python manage.py runserver
 
-Admin: admin / admin12345   (Foydalanuvchilar bo'limida arizalarni tasdiqlaydi)
-Demo:  valiyev, karimov, sobirov, alimov / demo12345
+`python manage.py seed_data` demo foydalanuvchilar va namunaviy ma'lumotlarni yaratadi.
 
 ## Foydalanuvchilarni boshqarish
 - `/manage/` — arizalarni tasdiqlash, **yangi foydalanuvchi yaratish**, **parolni tiklash**, **o'chirish**
