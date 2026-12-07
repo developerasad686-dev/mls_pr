@@ -6,6 +6,8 @@
   <div class="card-b">
     <p>Joriy daraja: <span class="badge lv{{ doc.level }}">{{ doc.get_level_display }}</span></p>
     <form method="post">{% csrf_token %}
+      {% if doc.file %}<div class="alert warning">Bu hujjatga fayl biriktirilgan ({{ doc.original_name }}). Fayl ichini qatorma-qator tahrirlab bo‘lmaydi, shuning uchun deklassifikatsiyada fayl o‘chiriladi.
+        <label><input type="checkbox" name="drop_file" value="1"> Faylni o‘chirishga roziman</label></div>{% endif %}
       <label class="f">Yangi (past) daraja</label>
       <select name="level">{% for k, n in lower %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>
       <label class="f">Tahrirlanadigan (yashiriladigan) qatorlar</label>

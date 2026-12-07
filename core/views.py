@@ -1,10 +1,13 @@
+import os
+
 from django.contrib import messages as flash
 from django.contrib.auth import login, logout
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
 from django.core.exceptions import PermissionDenied
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.http import Http404
+from django.conf import settings
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -79,6 +82,23 @@ def document_read(request, pk):
     return render(request, "core/document_read.html", {"doc": doc, "decision": d})
 
 
+def document_download(request, pk):
+    me = _me(request)
+    doc = get_object_or_404(Document, pk=pk)
+    if not doc.file:
+        raise Http404("Faylga ega emas.")
+    d = blp.check_read(me.label, doc.label)
+    _log(me, blp.READ, f"{doc.title} (fayl)", d)
+    if not d.allowed:
+        _block(request, d)
+        return redirect("document_list")
+    try:
+        fh = doc.file.open("rb")
+    except FileNotFoundError:
+        raise Http404("Fayl topilmadi.")
+    return FileResponse(fh, as_attachment=True, filename=doc.original_name or os.path.basename(doc.file.name))
+
+
 def document_edit(request, pk):
     me = _me(request)
     doc = get_object_or_404(Document.objects.prefetch_related("compartments"), pk=pk)
@@ -110,14 +130,24 @@ def document_create(request):
     me = _me(request)
     title = request.POST.get("title", "").strip()
     content = request.POST.get("content", "").strip()
+    upload = request.FILES.get("file")
     target, comps = _post_label(request)
-    if not title or not content or target is None:
-        flash.warning(request, "Sarlavha, mazmun va daraja to‘ldirilishi shart.")
+    if not title or (not content and not upload) or target is None:
+        flash.warning(request, "Sarlavha, daraja va mazmun yoki fayl to‘ldirilishi shart.")
         return redirect("document_list")
+    if upload:
+        ext = os.path.splitext(upload.name)[1].lower()
+        if ext not in settings.ALLOWED_UPLOAD_EXTS:
+            flash.warning(request, "Fayl turi ruxsat etilmagan. Ruxsat: " + ", ".join(sorted(settings.ALLOWED_UPLOAD_EXTS)))
+            return redirect("document_list")
+        if upload.size > settings.MAX_UPLOAD_MB * 1024 * 1024:
+            flash.warning(request, f"Fayl hajmi {settings.MAX_UPLOAD_MB} MB dan oshmasligi kerak.")
+            return redirect("document_list")
     d = blp.check_write(me.label, target)
     _log(me, blp.CREATE, title, d)
     if d.allowed:
-        doc = Document.objects.create(title=title, content=content, level=target.level, author=me)
+        doc = Document.objects.create(title=title, content=content, level=target.level, author=me,
+                                      file=upload or "", original_name=(os.path.basename(upload.name)[:255] if upload else ""))
         doc.compartments.set(comps)
         flash.success(request, f"Hujjat yaratildi: «{title}». " + d.explanation)
     else:
@@ -135,11 +165,17 @@ def document_declassify(request, pk):
         except ValueError:
             new_level = doc.level
         redact = {int(i) for i in request.POST.getlist("redact") if i.isdigit()}
+        if doc.file and not request.POST.get("drop_file"):
+            flash.warning(request, "Ilova fayl tahrirlanmaydi: deklassifikatsiya uchun faylni o‘chirishni tasdiqlang.")
+            return redirect("document_declassify", pk=pk)
         d = blp.check_declassify(me.label, doc.label, new_level, me.is_trusted_officer)
         _log(me, blp.DECLASSIFY, f"{doc.title} → {blp.LEVELS.get(new_level, ('?', '?'))[1]}", d)
         if d.allowed:
             doc.content = "\n".join("[███ TAHRIRLANDI ███]" if i in redact else t for i, t in enumerate(lines))
             doc.level = new_level
+            if doc.file:
+                doc.file.delete(save=False)
+                doc.file, doc.original_name = "", ""
             doc.save()
             flash.success(request, f"Deklassifikatsiya bajarildi. {len(redact)} ta qator tahrirlandi. " + d.explanation)
         else:

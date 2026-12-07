@@ -83,3 +83,10 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+
+# Yuklangan fayllar. MUHIM: MEDIA_URL uchun URL route QO'SHILMAGAN —
+# fayllar faqat BLP tekshiruvidan o'tgach, `document_download` view orqali beriladi.
+MEDIA_ROOT = BASE_DIR / "media"
+MAX_UPLOAD_MB = 10
+ALLOWED_UPLOAD_EXTS = {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
+                       ".txt", ".rtf", ".odt", ".ods", ".csv"}

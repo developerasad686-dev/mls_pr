@@ -44,7 +44,9 @@ class Subject(LabeledMixin, models.Model):
 
 class Document(LabeledMixin, models.Model):
     title = models.CharField(max_length=200)
-    content = models.TextField()
+    content = models.TextField(blank=True)
+    file = models.FileField(upload_to="documents/%Y/%m/", blank=True)
+    original_name = models.CharField(max_length=255, blank=True)
     level = models.IntegerField(choices=LEVEL_CHOICES)
     compartments = models.ManyToManyField(Compartment, related_name="documents", blank=True)
     author = models.ForeignKey(Subject, null=True, blank=True, on_delete=models.SET_NULL)

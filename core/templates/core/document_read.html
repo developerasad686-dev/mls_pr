@@ -6,7 +6,8 @@
   <div class="card-b">
     <p><span class="badge lv{{ doc.level }}">{{ doc.get_level_display }}</span>
       {% for c in doc.compartments.all %}<span class="tag">{{ c.name }}</span>{% endfor %}</p>
-    <pre class="doc">{{ doc.content }}</pre>
+    {% if doc.file %}<p><a class="btn pri" href="{% url 'document_download' doc.pk %}">⬇ Faylni yuklab olish: {{ doc.original_name }}</a></p>{% endif %}
+    {% if doc.content %}<pre class="doc">{{ doc.content }}</pre>{% endif %}
   </div>
 </div>
 <div class="card"><div class="card-h"><h2>BLP tekshiruvi · {{ decision.rule }}</h2><span class="badge ok">Ruxsat</span></div>

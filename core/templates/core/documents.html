@@ -10,7 +10,7 @@
     {% for d in docs %}
       <tr>
         <td>{{ d.pk }}</td>
-        <td><b>{{ d.title }}</b></td>
+        <td><b>{{ d.title }}</b>{% if d.file %} <span class="tag" title="{{ d.original_name }}">📎 fayl</span>{% endif %}</td>
         <td><span class="badge lv{{ d.level }}">{{ d.get_level_display }}</span></td>
         <td>{% for c in d.compartments.all %}<span class="tag">{{ c.name }}</span>{% empty %}<span class="muted">—</span>{% endfor %}</td>
         <td>{{ d.author.name|default:"—" }}</td>
@@ -28,11 +28,13 @@
 <p class="note">Qoidalar: <b>Simple Security</b> — yuqoriga o‘qish yo‘q; <b>★-xususiyat</b> — pastga yozish yo‘q; <b>Tranquility</b> — darajani faqat ishonchli ofitser pasaytiradi.</p>
 
 <dialog id="dlg-new">
-  <form method="post" action="{% url 'document_create' %}">{% csrf_token %}
+  <form method="post" action="{% url 'document_create' %}" enctype="multipart/form-data">{% csrf_token %}
     <div class="card-h"><h2>Yangi hujjat yaratish</h2><button type="button" class="btn" data-close>Yopish</button></div>
     <div class="card-b">
       <label class="f">Sarlavha</label><input type="text" name="title" required>
-      <label class="f">Mazmun</label><textarea name="content" required></textarea>
+      <label class="f">Mazmun (matn)</label><textarea name="content"></textarea>
+      <label class="f">Yoki fayl yuklash (Word, PDF, Excel va h.k. — 10 MB gacha)</label>
+      <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,.odt,.ods,.csv">
       <label class="f">Maxfiylik darajasi</label>
       <select name="level">{% for k, n in levels %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>
       <label class="f">Bo‘limlar</label>
