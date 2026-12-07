@@ -6,6 +6,7 @@ urlpatterns = [
     path("", views.document_list, name="document_list"),
     path("documents/create/", views.document_create, name="document_create"),
     path("documents/<int:pk>/read/", views.document_read, name="document_read"),
+    path("messages/<int:pk>/download/", views.report_download, name="report_download"),
     path("documents/<int:pk>/download/", views.document_download, name="document_download"),
     path("documents/<int:pk>/edit/", views.document_edit, name="document_edit"),
     path("documents/<int:pk>/declassify/", views.document_declassify, name="document_declassify"),

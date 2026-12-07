@@ -203,14 +203,24 @@ def report_list(request):
         kind = request.POST.get("kind", "RAPORT")
         if kind not in dict(Report.KINDS):
             kind = "RAPORT"
+        upload = request.FILES.get("file")
         target, comps = _post_label(request)
-        if not title or not body or target is None:
-            flash.warning(request, "Barcha maydonlarni to‘ldiring.")
+        if not title or (not body and not upload) or target is None:
+            flash.warning(request, "Mavzu, daraja va matn yoki fayl to‘ldirilishi shart.")
             return redirect("report_list")
+        if upload:
+            ext = os.path.splitext(upload.name)[1].lower()
+            if ext not in settings.ALLOWED_UPLOAD_EXTS:
+                flash.warning(request, "Fayl turi ruxsat etilmagan. Ruxsat: " + ", ".join(sorted(settings.ALLOWED_UPLOAD_EXTS)))
+                return redirect("report_list")
+            if upload.size > settings.MAX_UPLOAD_MB * 1024 * 1024:
+                flash.warning(request, f"Fayl hajmi {settings.MAX_UPLOAD_MB} MB dan oshmasligi kerak.")
+                return redirect("report_list")
         d = blp.check_write(me.label, target)
         _log(me, blp.SEND, f"{dict(Report.KINDS)[kind]}: {title}", d)
         if d.allowed:
-            r = Report.objects.create(author=me, kind=kind, title=title, body=body, level=target.level)
+            r = Report.objects.create(author=me, kind=kind, title=title, body=body, level=target.level,
+                                      file=upload or "", original_name=(os.path.basename(upload.name)[:255] if upload else ""))
             r.compartments.set(comps)
             flash.success(request, "Xabar yuborildi (yuqoriga yozish). " + d.explanation)
         else:
@@ -224,6 +234,23 @@ def report_list(request):
         if r.author_id == me.id:
             sent.append(r)
     return render(request, "core/reports.html", {"inbox": inbox, "sent": sent})
+
+
+def report_download(request, pk):
+    me = _me(request)
+    r = get_object_or_404(Report, pk=pk)
+    if not r.file:
+        raise Http404("Faylga ega emas.")
+    d = blp.check_read(me.label, r.label)
+    _log(me, blp.READ, f"{r.title} (fayl)", d)
+    if not d.allowed:
+        _block(request, d)
+        return redirect("report_list")
+    try:
+        fh = r.file.open("rb")
+    except FileNotFoundError:
+        raise Http404("Fayl topilmadi.")
+    return FileResponse(fh, as_attachment=True, filename=r.original_name or os.path.basename(r.file.name))
 
 
 # ---------- audit ----------

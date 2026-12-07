@@ -5,7 +5,7 @@
   <div class="card">
     <div class="card-h"><h2>Yangi xabar</h2></div>
     <div class="card-b">
-      <form method="post">{% csrf_token %}
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}
         <label class="f">Turi</label>
         <select name="kind"><option value="RAPORT">Raport</option><option value="BUYRUQ">Buyruq</option></select>
         <label class="f">Mavzu</label><input type="text" name="title" required>
@@ -13,7 +13,9 @@
         <select name="level">{% for k, n in levels %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>
         <label class="f">Nishon bo‘limlari</label>
         <div class="checks">{% for c in all_compartments %}<label><input type="checkbox" name="compartments" value="{{ c.name }}"> {{ c.name }}</label>{% endfor %}</div>
-        <label class="f">Matn</label><textarea name="body" required></textarea>
+        <label class="f">Matn</label><textarea name="body"></textarea>
+        <label class="f">Yoki fayl biriktirish (Word, PDF, Excel va h.k. — 10 MB gacha)</label>
+        <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,.odt,.ods,.csv">
         <p><button class="btn pri" type="submit">Yuborish</button></p>
         <p class="note">Yuqoriga yuborish (Write Up) mumkin; pastga yuborish (No Write Down) taqiqlanadi.</p>
       </form>
